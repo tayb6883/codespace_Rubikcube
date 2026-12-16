@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Rubik Cube Solver</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="viewport" id="viewport"></div>
+        
+        <div class="control-panel">
+            <div class="panel-header">
+                <h1>3D Rubik Cube Solver</h1>
+            </div>
+            
+            <div class="stats-section">
+                <div class="stat-item">
+                    <label>State:</label>
+                    <span id="state-display">SOLVED</span>
+                </div>
+                <div class="stat-item">
+                    <label>Moves:</label>
+                    <span id="move-counter">0</span>
+                </div>
+                <div class="stat-item">
+                    <label>Speed:</label>
+                    <input type="range" id="animation-speed" min="0.1" max="2" step="0.1" value="1">
+                    <span id="speed-display">1.0x</span>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Cube Control</h3>
+                <div class="button-group">
+                    <button id="scramble-btn" class="btn btn-primary">Scramble</button>
+                    <button id="solve-btn" class="btn btn-success">Solve</button>
+                    <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Animation Control</h3>
+                <div class="button-group">
+                    <button id="pause-btn" class="btn btn-warning" disabled>Pause</button>
+                    <button id="step-prev-btn" class="btn btn-info" disabled>← Step</button>
+                    <button id="step-next-btn" class="btn btn-info" disabled>Step →</button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>View Control</h3>
+                <div class="button-group">
+                    <button id="rotate-auto-btn" class="btn btn-secondary">Auto Rotate</button>
+                    <button id="rotate-reset-btn" class="btn btn-secondary">Reset View</button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Algorithm Selection</h3>
+                <div class="select-group">
+                    <label for="algorithm-select">Solving Method:</label>
+                    <select id="algorithm-select">
+                        <option value="layer-by-layer">Layer-by-Layer (Beginner)</option>
+                        <option value="cfop">CFOP (Fridrich)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Scramble Options</h3>
+                <div class="input-group">
+                    <label for="scramble-moves">Number of Moves:</label>
+                    <input type="number" id="scramble-moves" min="1" max="100" value="20">
+                </div>
+                <div class="button-group">
+                    <button id="custom-scramble-btn" class="btn btn-secondary">Custom Scramble</button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Move History</h3>
+                <div id="move-history" class="move-history">
+                    <span class="placeholder">No moves yet</span>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h4>Controls:</h4>
+                <p><strong>Mouse:</strong> Drag to rotate cube</p>
+                <p><strong>Scroll:</strong> Zoom in/out</p>
+                <p><strong>Buttons:</strong> Control solving algorithm</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="scripts.js"></script>
+</body>
+</html>

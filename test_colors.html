@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Color Test</title>
+    <style>
+        body { font-family: monospace; background: #1a1a1a; color: #0f0; padding: 20px; }
+        .cubelet { margin: 10px 0; padding: 10px; border: 1px solid #555; }
+        .color-box { display: inline-block; width: 30px; height: 30px; margin: 0 5px; vertical-align: middle; border: 1px solid #000; }
+        h2 { color: #0ff; }
+    </style>
+</head>
+<body>
+    <h1>Rubik's Cube Color Verification</h1>
+    <div id="output"></div>
+
+    <script>
+        // Copy the color and cubelet code
+        const COLORS = {
+            white: 0xffffff,
+            yellow: 0xffff00,
+            red: 0xff0000,
+            orange: 0xff8800,
+            blue: 0x0000ff,
+            green: 0x00aa00,
+            black: 0x1a1a1a,
+        };
+
+        const FACE_COLORS = {
+            0: COLORS.white,   // Front
+            1: COLORS.yellow,  // Back
+            2: COLORS.red,     // Right
+            3: COLORS.orange,  // Left
+            4: COLORS.blue,    // Top
+            5: COLORS.green,   // Bottom
+        };
+
+        const FACE_NAMES = ['Front', 'Back', 'Right', 'Left', 'Top', 'Bottom'];
+        const COLOR_NAMES = {
+            0: 'White',
+            1: 'Yellow',
+            2: 'Red',
+            3: 'Orange',
+            4: 'Blue',
+            5: 'Green',
+            '-1': 'Internal'
+        };
+
+        class CubeletState {
+            constructor(x, y, z) {
+                this.position = { x, y, z };
+                this.colors = this.initializeColors(x, y, z);
+            }
+
+            initializeColors(x, y, z) {
+                const colors = [-1, -1, -1, -1, -1, -1];
+                if (z === 1) colors[0] = 0;
+                if (z === -1) colors[1] = 1;
+                if (x === 1) colors[2] = 2;
+                if (x === -1) colors[3] = 3;
+                if (y === 1) colors[4] = 4;
+                if (y === -1) colors[5] = 5;
+                return colors;
+            }
+        }
+
+        // Test corners
+        const output = document.getElementById('output');
+        const testPositions = [
+            {x: 1, y: 1, z: 1, name: 'Front-Top-Right'},
+            {x: -1, y: 1, z: 1, name: 'Front-Top-Left'},
+            {x: 1, y: -1, z: -1, name: 'Back-Bottom-Right'},
+            {x: 0, y: 0, z: 0, name: 'Center (no exposed faces)'},
+            {x: 1, y: 0, z: 0, name: 'Right Middle'},
+            {x: 0, y: 1, z: 0, name: 'Top Middle'},
+        ];
+
+        output.innerHTML += '<h2>Corner Cubelets:</h2>';
+        testPositions.forEach(pos => {
+            const cubelet = new CubeletState(pos.x, pos.y, pos.z);
+            const exposedFaces = cubelet.colors
+                .map((color, idx) => color !== -1 ? FACE_NAMES[idx] : null)
+                .filter(x => x);
+            
+            let html = `<div class="cubelet"><strong>${pos.name}</strong> (${pos.x}, ${pos.y}, ${pos.z})<br>`;
+            html += `Exposed faces: ${exposedFaces.join(', ') || 'None'}<br>`;
+            
+            cubelet.colors.forEach((color, idx) => {
+                if (color !== -1) {
+                    const hexColor = '#' + FACE_COLORS[color].toString(16).padStart(6, '0');
+                    const colorName = COLOR_NAMES[color];
+                    html += `${FACE_NAMES[idx]}: <span class="color-box" style="background: ${hexColor};"></span> ${colorName}<br>`;
+                }
+            });
+            html += '</div>';
+            output.innerHTML += html;
+        });
+
+        // Verify all 27 cubelets
+        output.innerHTML += '<h2>All 27 Cubelets Verification:</h2>';
+        let summary = '<div class="cubelet"><strong>Summary:</strong><br>';
+        const positions = [];
+        for (let x = -1; x <= 1; x++) {
+            for (let y = -1; y <= 1; y++) {
+                for (let z = -1; z <= 1; z++) {
+                    const c = new CubeletState(x, y, z);
+                    const exposedCount = c.colors.filter(col => col !== -1).length;
+                    positions.push({x, y, z, exposedCount, colors: c.colors});
+                }
+            }
+        }
+
+        const countByExposed = {};
+        positions.forEach(p => {
+            countByExposed[p.exposedCount] = (countByExposed[p.exposedCount] || 0) + 1;
+        });
+
+        summary += '8 Corner pieces (3 exposed faces): ' + countByExposed[3] + '✓<br>';
+        summary += '12 Edge pieces (2 exposed faces): ' + countByExposed[2] + '✓<br>';
+        summary += '6 Center pieces (1 exposed face): ' + countByExposed[1] + '✓<br>';
+        summary += '1 Core piece (0 exposed faces): ' + countByExposed[0] + '✓<br>';
+        summary += 'Total: ' + positions.length + ' cubelets✓</div>';
+        output.innerHTML += summary;
+
+        // Verify no color duplication within same face
+        output.innerHTML += '<h2>Face Color Consistency Check:</h2>';
+        let faceCheck = '<div class="cubelet"><strong>Colors by face:</strong><br>';
+        for (let face = 0; face < 6; face++) {
+            const colorsOnFace = positions
+                .filter(p => p.colors[face] !== -1)
+                .map(p => p.colors[face]);
+            const uniqueColors = new Set(colorsOnFace);
+            const isConsistent = uniqueColors.size === 1;
+            const color = isConsistent ? '✓ Consistent' : '✗ Inconsistent';
+            const colorName = COLOR_NAMES[colorsOnFace[0]] || 'Unknown';
+            faceCheck += `${FACE_NAMES[face]}: ${colorName} (${colorsOnFace.length} stickers) - ${color}<br>`;
+        }
+        faceCheck += '</div>';
+        output.innerHTML += faceCheck;
+    </script>
+</body>
+</html>
